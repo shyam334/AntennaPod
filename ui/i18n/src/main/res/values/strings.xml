@@ -8,7 +8,12 @@
     <string name="general_collapse_button">Collapse</string>
 
     <!-- Activity and fragment titles -->
-    <string name="provider_authority" translatable="false">de.danoeh.antennapod.provider</string>
+    <string name="fork_app_name" translatable="false">AntennaPod Fork</string>
+    <string name="sponsor_mark_start">Mark sponsor start</string>
+    <string name="sponsor_mark_end">Mark sponsor end</string>
+    <string name="sponsor_clear_range">Clear sponsor range</string>
+    <string name="sponsor_skip">Skip sponsor</string>
+    <string name="sponsor_end_before_start">Play or seek past the sponsor start before marking the end.</string>
     <string name="feed_update_receiver_name">Update subscriptions</string>
     <string name="statistics_label">Statistics</string>
     <string name="statistics_label_short">Stats</string>

@@ -75,7 +75,7 @@ public class FinalShareScreen extends EchoScreen {
             bitmap.compress(Bitmap.CompressFormat.PNG, 90, stream);
             stream.close();
 
-            Uri fileUri = FileProvider.getUriForFile(context, context.getString(R.string.provider_authority), file);
+            Uri fileUri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", file);
             new ShareCompat.IntentBuilder(context)
                     .setType("image/png")
                     .addStream(fileUri)

@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -100,6 +101,8 @@ public class AudioPlayerFragment extends Fragment implements
     private TextView txtvSeek;
 
     private FeedMedia currentMedia;
+    private View skipSponsor;
+    private SponsorRangeStore sponsorRanges;
     private Disposable disposable;
     private boolean showTimeLeft;
     private boolean seekedToChapterStart = false;
@@ -137,6 +140,10 @@ public class AudioPlayerFragment extends Fragment implements
         progressIndicator = root.findViewById(R.id.progLoading);
         cardViewSeek = root.findViewById(R.id.cardViewSeek);
         txtvSeek = root.findViewById(R.id.txtvSeek);
+
+        sponsorRanges = new SponsorRangeStore(requireContext());
+        skipSponsor = root.findViewById(R.id.skipSponsor);
+        skipSponsor.setOnClickListener(v -> onSponsorAction(R.id.skipSponsor));
 
         setupLengthTextView();
         setupControlButtons();
@@ -367,6 +374,7 @@ public class AudioPlayerFragment extends Fragment implements
             return;
         }
 
+        updateSponsorControls(event.getPosition());
         float playbackSpeed = currentMedia != null ? PlaybackSpeedUtils.getCurrentPlaybackSpeed(currentMedia) : 1.0f;
         TimeSpeedConverter converter = new TimeSpeedConverter(playbackSpeed);
         int convertedPosition = converter.convert(event.getPosition());
@@ -497,6 +505,11 @@ public class AudioPlayerFragment extends Fragment implements
         }
 
         final int itemId = item.getItemId();
+        if (itemId == R.id.sponsor_mark_start || itemId == R.id.sponsor_mark_end
+                || itemId == R.id.sponsor_clear_range) {
+            onSponsorAction(itemId);
+            return true;
+        }
         if (itemId == R.id.disable_sleeptimer_item || itemId == R.id.set_sleeptimer_item) {
             new SleepTimerDialog().show(getChildFragmentManager(), "SleepTimerDialog");
             return true;
@@ -511,6 +524,51 @@ public class AudioPlayerFragment extends Fragment implements
             return true;
         }
         return false;
+    }
+
+    private void updateSponsorControls(long position) {
+        boolean available = currentMedia != null && currentMedia.localFileAvailable()
+                && currentMedia.getDownloadDate() > 0
+                && currentMedia.getId() == PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
+        SponsorRangeStore.Range range = available ? sponsorRanges.get(currentMedia) : null;
+        toolbar.getMenu().findItem(R.id.sponsor_mark_start).setVisible(available);
+        toolbar.getMenu().findItem(R.id.sponsor_mark_end).setVisible(range != null && range.start() >= 0);
+        toolbar.getMenu().findItem(R.id.sponsor_clear_range).setVisible(range != null && range.start() >= 0);
+        skipSponsor.setVisibility(range != null && range.contains(position)
+                && range.end() <= currentMedia.getDuration() ? View.VISIBLE : View.GONE);
+    }
+
+    private void onSponsorAction(int action) {
+        FeedMedia media = currentMedia;
+        if (media == null || !media.localFileAvailable() || media.getDownloadDate() <= 0
+                || media.getId() != PlaybackPreferences.getCurrentlyPlayingFeedMediaId()) {
+            return;
+        }
+
+        PlaybackController.bindToMedia3Service(requireContext(), controller -> {
+            if (currentMedia != media || getView() == null || controller.getCurrentMediaItem() == null
+                    || !Long.toString(media.getId()).equals(controller.getCurrentMediaItem().mediaId)) {
+                return;
+            }
+            long position = controller.getCurrentPosition();
+            long duration = controller.getDuration();
+            SponsorRangeStore.Range range = sponsorRanges.get(media);
+            if (action == R.id.sponsor_clear_range) {
+                sponsorRanges.clear(media);
+            } else if (action == R.id.sponsor_mark_start && position >= 0 && position < duration) {
+                sponsorRanges.save(media, new SponsorRangeStore.Range(position, -1));
+            } else if (action == R.id.sponsor_mark_end) {
+                if (range.start() < 0 || position <= range.start() || position > duration) {
+                    Toast.makeText(requireContext(), R.string.sponsor_end_before_start, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                sponsorRanges.save(media, new SponsorRangeStore.Range(range.start(), position));
+            } else if (action == R.id.skipSponsor && range.contains(position) && range.end() <= duration) {
+                controller.seekTo(range.end());
+                position = range.end();
+            }
+            updateSponsorControls(position);
+        });
     }
 
     private void openFeed(Feed feed) {

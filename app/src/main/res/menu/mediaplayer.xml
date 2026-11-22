@@ -88,6 +88,24 @@
     </item>
 
     <item
+        android:id="@+id/sponsor_mark_start"
+        android:title="@string/sponsor_mark_start"
+        android:visible="false"
+        custom:showAsAction="never" />
+
+    <item
+        android:id="@+id/sponsor_mark_end"
+        android:title="@string/sponsor_mark_end"
+        android:visible="false"
+        custom:showAsAction="never" />
+
+    <item
+        android:id="@+id/sponsor_clear_range"
+        android:title="@string/sponsor_clear_range"
+        android:visible="false"
+        custom:showAsAction="never" />
+
+    <item
         android:id="@+id/share_item"
         android:icon="@drawable/ic_share"
         android:menuCategory="container"

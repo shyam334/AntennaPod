@@ -93,7 +93,7 @@ public class ShareUtils {
     }
 
     public static void shareFeedItemFile(Context context, FeedMedia media) {
-        Uri fileUri = FileProvider.getUriForFile(context, context.getString(R.string.provider_authority),
+        Uri fileUri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider",
                 new File(media.getLocalFileUrl()));
 
         new ShareCompat.IntentBuilder(context)

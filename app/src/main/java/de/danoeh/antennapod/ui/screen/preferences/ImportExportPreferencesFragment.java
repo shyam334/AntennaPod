@@ -326,7 +326,7 @@ public class ImportExportPreferencesFragment extends AnimatedPreferenceFragment 
                 .subscribe(outputFile -> {
                     progressDialog.dismiss();
                     Uri fileUri = FileProvider.getUriForFile(getActivity().getApplicationContext(),
-                            getString(R.string.provider_authority), output);
+                            requireContext().getPackageName() + ".provider", output);
                     showExportSuccessSnackbar(fileUri, exportType.contentType);
                 }, this::showExportErrorDialog, progressDialog::dismiss);
     }

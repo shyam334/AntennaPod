@@ -183,7 +183,7 @@ public class BugReportFragment extends AnimatedFragment {
 
             //share file
             try {
-                String authority = getString(R.string.provider_authority);
+                String authority = requireContext().getPackageName() + ".provider";
                 Uri fileUri = FileProvider.getUriForFile(requireContext(), authority, filename);
 
                 new ShareCompat.IntentBuilder(requireContext())
